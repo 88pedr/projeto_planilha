@@ -5,11 +5,25 @@ import os
 import database as dt
 import sqlalchemy as chemy
 import email_validator as ev
+import hashlib as hash
 from dotenv import load_dotenv
+import time
 #APENAS COISAS DEFINIDAS NO COMEÇO (VARIAVEIS/VALORES)
 #------------------------------------------------------------------------------
 url_conexao = f"mysql+mysqlconnector://{dt.db_user}:{dt.senha_forte}@{dt.db_host}:{3306}/{dt.db_name}"
+
+# aguarda o container do mysql aceitar conexões e garante que o banco exista, pq direto dava bug
+for tentativa in range(15):
+    try:
+        dt.criar_tabela()
+        break
+    except Exception:
+        time.sleep(2)
 engine = chemy.create_engine(url_conexao)
+
+
+
+
 
 #FUNÇÕES PARA SER CHAMADA POSTERIOMENTES
 #------------------------------------------------------------------------------
@@ -18,7 +32,6 @@ engine = chemy.create_engine(url_conexao)
 #------------------------------------------------------------------------------
 if "logado"not in st.session_state:
     st.session_state["logado"] = False
-
 if (st.session_state["logado"]==True):
     pg=st.navigation([
         st.Page("pg/ds.py", title="Preferences", url_path="test")],
@@ -49,7 +62,7 @@ else:
             list_email=emails[f"{emailorsenha}"].dropna().tolist()
             
             return list_email
-        if (email in lista_email_senha("email")) and (senha in lista_email_senha("pawssword")):
+        if (email in lista_email_senha("email")) and (hash.sha256(senha) in lista_email_senha("pawssword")):
             st.success("Usuario conseguio passar para proxima pagina")
             st.session_state["logado"]=True
             st.rerun()
@@ -77,7 +90,7 @@ else:
                         "values":criar_email
                         })
                     conn.execute(chemy.text(query_senha),{
-                        "pass":criar_senha
+                        "pass":hash.sha256(criar_senha)
                     })
                     st.success("DEU BOM")
                 st.rerun()

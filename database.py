@@ -14,9 +14,7 @@ if os.path.exists("/.dockerenv"):
 else:
     db_host = "localhost"
 
-
 db_name = os.getenv("DATABASE", "projeto_planilha")
-db_host = os.getenv("HOST", "localhost")
 db_user = os.getenv("DB_USER", os.getenv("USER", "root"))
 senha_forte = os.getenv("SENHAS") or os.getenv("senhas")
 
@@ -55,29 +53,30 @@ def criar_database():
 #----------------------------------------------------------------------------
 def criar_tabela():
     conexao=None
+    cursor=None
     
     try:
         criar_database()
         conexao = conectar_banco1()
         cursor = conexao.cursor()
         cursor.execute("""
-            CREATE TABLE IF NOT EXISTS fornecedores (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                nome VARCHAR(30) NOT NULL,
-                saldo FLOAT NOT NULL,
-                data DATE NOT NULL,
-                mes_referencia VARCHAR(10),
-                pago BOOLEAN
+        CREATE TABLE IF NOT EXISTS fornecedores (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        nome VARCHAR(30) NOT NULL,
+        saldo FLOAT NOT NULL,
+        data DATE NOT NULL,
+        mes_referencia VARCHAR(10),
+        pago BOOLEAN
             )
         """)
         cursor.execute("""
         CREATE TABLE IF NOT EXISTS clientes (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            nome VARCHAR(30) NOT NULL,
-            saldo FLOAT,
-            data DATE NOT NULL,
-            mes_referencia VARCHAR(10),
-            pago BOOLEAN
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        nome VARCHAR(30) NOT NULL,
+        saldo FLOAT,
+        data DATE NOT NULL,
+        mes_referencia VARCHAR(10),
+        pago BOOLEAN
         )
         """)
         cursor.execute("""
@@ -96,7 +95,7 @@ def criar_tabela():
         email VARCHAR(255),
         pawssword VARCHAR(255),
         is_activate BOOLEAN,
-        data DATE DEFAULT (CURRET_DATE)
+        data DATE DEFAULT (CURRENT_DATE)
         )
         """)
         cursor.execute("""
@@ -106,17 +105,18 @@ def criar_tabela():
         phone VARCHAR(20),
         foto_url VARCHAR(255)
         )""")
-        cursor.execute("""
-        ALTER""")
         conexao.commit()
         print("Tabela verificada/criada com sucesso. Fim do código!")
     except sql.Error as error:
         print(f"Deu erro man na {error}")
+        raise #bem legal, ela basicamente captura o erro na tentativa de um try/except e lança para quem chamou a função
     except Exception as erro_geral:
         print(f"Deu erro geral na {erro_geral}")
+        raise
     finally:
-        if conexao in locals() and conexao.is_connected():
+        if cursor:
             cursor.close()
+        if conexao and conexao.is_connected():
             conexao.close()
     #cursor = conexao.cursor()
 #----------------------------------------------------------------------------
