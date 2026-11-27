@@ -8,6 +8,8 @@ import email_validator as ev
 import hashlib as hash
 from dotenv import load_dotenv
 import time
+from pathlib import Path
+import random
 #APENAS COISAS DEFINIDAS NO COMEÇO (VARIAVEIS/VALORES)
 #------------------------------------------------------------------------------
 url_conexao = f"mysql+mysqlconnector://{dt.db_user}:{dt.senha_forte}@{dt.db_host}:{3306}/{dt.db_name}"
@@ -23,6 +25,8 @@ engine = chemy.create_engine(url_conexao)
 
 
 
+with open(Path(__file__).resolve().parent /"style.css","r",encoding="utf-8") as style:
+    css=style.read()
 
 
 #FUNÇÕES PARA SER CHAMADA POSTERIOMENTES
@@ -41,7 +45,18 @@ else:
     #FRONTENT DA PAGINA
     #------------------------------------------------------------------------------
     #pego um parametro do streamlit o titulo 
-    st.title("CONTROLE FINANCEIRO")
+    def texto_neon(texto):
+        html = ""
+        for letra in texto:
+            if letra == " ":
+                html += " "
+            else:
+                # o atraso negativo faz cada letra já começar em uma cor diferente e seguir o ciclo
+                atraso = round(random.uniform(-4.0, 0.0), 2)
+                html += f'<span class="letra-neon" style="animation-delay: {atraso}s;">{letra}</span>'
+        return f"<h1>{html}</h1>"
+    st.markdown(texto_neon("CONTROLE FINANCEIRO"), unsafe_allow_html=True)
+    st.markdown(f"<style>{css}</style>",unsafe_allow_html=True)
     #faz uma linha que separa
     st.divider()
     #subtitulo

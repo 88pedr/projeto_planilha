@@ -3,3 +3,5 @@ sql.text
 .venv/
 database_pedro/
 __pycache__/
+__pycache__
+.vscode

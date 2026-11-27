@@ -1,0 +1,102 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+/* todo import precisa ficar no topo absoluto*/
+@keyframes cicloNeon {
+    0%, 100% { color: #84CC16; text-shadow: 0 0 8px rgba(132, 204, 22, 0.6); }
+    25%      { color: #38BDF8; text-shadow: 0 0 8px rgba(56, 189, 248, 0.6); }
+    50%      { color: #F472B6; text-shadow: 0 0 8px rgba(244, 114, 182, 0.6); }
+    75%      { color: #FACC15; text-shadow: 0 0 8px rgba(250, 204, 21, 0.6); }
+}
+
+.letra-neon {
+    display: inline-block;
+    animation: cicloNeon 4s infinite ease-in-out;
+}
+:root{
+    --cor-de-fundo: #000000;
+    --cor-de-superfice: #202224e8;
+    --cor-de-butao: #84CC16;
+    --font-pixel: "Press Start 2P";
+    --sys:"system-ui";
+}
+
+[data-testid="stAppViewContainer"]{
+    background-color: var(--cor-de-fundo);
+}
+[data-testid="stHeader"]{
+    background-color: var(--cor-de-butao);
+}
+[data-testid="stAppDeployButton"]{
+    visibility: hidden;
+}
+[data-testid="stMainMenu"]{
+    visibility: hidden;
+}
+/*
+[data-testid="stHeader"]{
+    visibility: hidden;
+}
+talvez usar mais tarde */
+[data-testid="stElementContainer"] {
+    font-family: "Press Start 2P", system-ui !important;
+    
+}
+h1,h2,h3,h4,h5,h6,h7,h8,h9,h10{
+    font-family: "Press Start 2P", system-ui !important;
+}
+[data-testid="stWidgetLabel"] p {
+    font-family: var(--font-pixel), system-ui !important;
+    font-size: 12px !important; 
+    color: #f6ff00 !important;
+}
+input {
+    font-family: "Press Start 2P", system-ui !important;
+    font-size: 12px !important;
+    color: #FFFFFF !important;
+}
+div[data-testid="stTextInputRootElement"]{
+    background-color: var(--cor-de-butao);
+    padding: 15px 20px !important;
+}
+[data-testid="stElementContainer"]{
+    padding: 25px 30px !important;
+}
+div[data-testid="stTextInputRootElement"]{
+    box-shadow: #000000;
+}
+[data-testid="stTextInputField"]{
+    box-shadow: #000000;
+    background-color:var(--cor-de-butao);
+    text-autospace: var(--cor-de-butao);
+    
+}
+/* padronizar a caixa externa */
+div[data-testid="stTextInputRootElement"] {
+    background-color: var(--cor-de-butao) !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 10px !important;
+    padding: 8px 14px !important;
+}
+
+/* o campo <input> interno e tirando o autopreenchimento bugado */
+div[data-testid="stTextInputRootElement"] input,
+div[data-testid="stTextInputRootElement"] input:-webkit-autofill,
+div[data-testid="stTextInputRootElement"] input:-webkit-autofill:hover,
+div[data-testid="stTextInputRootElement"] input:-webkit-autofill:focus {
+    background-color: transparent !important;
+    -webkit-box-shadow: 0 0 0 1000px var(--cor-de-butao) inset !important;
+    -webkit-text-fill-color: #ff0000 !important;  
+    color: #000000 !important;
+    caret-color: #000000 !important; /* cor do cursor piscando */
+}
+/* remove o ícone de link (âncora) que aparece ao passar o mouse nos títulos */
+[data-testid="stHeaderActionElements"] {
+    display: none !important;
+}
+/* centralizar o titulo*/
+h1, h2, h3 {
+    text-align: center !important;
+}
+
+/* para centralizar os outro botão vou ter que mexer no python nao vai ter jeito */
+/*parei aqui!*/

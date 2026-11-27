@@ -1,0 +1,9 @@
+[theme]
+base = "dark"
+primaryColor = "#10b981"           # Verde esmeralda (combina com finanças)
+backgroundColor = "#0f172a"        # Azul-marinho bem escuro no fundo
+secondaryBackgroundColor = "#1e293b" # Cinza-azulado nos cards e sidebar
+textColor = "#f8fafc"              # Branco suave para leitura
+font = "sans serif"
+[server] 
+runOnSave = true
