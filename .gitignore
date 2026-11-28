@@ -1,7 +1,19 @@
+# Ambiente/secrets
 .env
-sql.text
-.venv/
-database_pedro/
+
+# Python
 __pycache__/
-__pycache__
-.vscode
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Ambientes virtuais
+.venv/
+venv/
+venv_plan/
+
+# Dados locais / IDE
+database_pedro/
+.vscode/
+.DS_Store

@@ -1,12 +1,12 @@
+import os  # Acesso às variáveis de ambiente do sistema
 import mysql.connector as sql
 from dotenv import load_dotenv  # Carrega variáveis de ambiente de um arquivo .env (se existir)
-import os  # Acesso às variáveis de ambiente do sistema
 from pathlib import Path
 
 # carrega .env do diretório atual melhor do que hardcoded que nem antes
-env_path = Path(__file__).resolve().parent / ".env"
+env_path = Path(__file__).resolve().parents[1] / ".env"#operador / em Path junta caminhos.
 
-load_dotenv(dotenv_path=env_path, override=True)
+load_dotenv(dotenv_path=env_path, override=True)#se a variavel ja existir no ambiente, sobrescreve com o valor do .env.)
 
 # Se existir /.dockerenv, está dentro do container; caso contrário, está rodando localmente no PC
 if os.path.exists("/.dockerenv"):

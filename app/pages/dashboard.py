@@ -1,15 +1,8 @@
-#DEFINIÇÕES INICIAIS
-#-------------------------------------------------------------------------------------------------------------------
-import streamlit as st
 import pandas as pd
-import os
-import sys
-#para conseguir importa e transporta os dados de maneira eficiente e segura
+import streamlit as st
+from core import database as dt
 from sqlalchemy import create_engine, text
-#sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-#ele pega a pasta que quero para inserir no codigo e com insert mando ele preocurar nesta pasta primeiro antes de tudo
-sys.path.insert(0,"/home/pedro_peixoto/Área de trabalho/projetos/projeto_planilha")
-import database as dt
+
 tabela1 = "fornecedores"#altere de acordo com o nome do banco de dados
 tabela2 = "clientes"#hardcoded pensando em como adaptar isso
 tabela3 = "debitos"

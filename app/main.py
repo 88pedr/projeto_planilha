@@ -1,15 +1,17 @@
-import streamlit as st
-import pandas as pd
-import mysql.connector as sql
 import os
-import database as dt
+import time
+import random
+import pandas as pd
+import hashlib as hash
+import streamlit as st
+from pathlib import Path
 import sqlalchemy as chemy
 import email_validator as ev
-import hashlib as hash
+import mysql.connector as sql
 from dotenv import load_dotenv
-import time
-from pathlib import Path
-import random
+from core import database as dt
+
+
 #APENAS COISAS DEFINIDAS NO COMEÇO (VARIAVEIS/VALORES)
 #------------------------------------------------------------------------------
 url_conexao = f"mysql+mysqlconnector://{dt.db_user}:{dt.senha_forte}@{dt.db_host}:{3306}/{dt.db_name}"
@@ -24,9 +26,9 @@ for tentativa in range(15):
 engine = chemy.create_engine(url_conexao)
 
 
-
-with open(Path(__file__).resolve().parent /"style.css","r",encoding="utf-8") as style:
-    css=style.read()
+css_path = Path(__file__).resolve().parents[1] / "assets" / "style.css"
+with open(css_path, "r", encoding="utf-8") as style:
+    css = style.read()
 
 
 #FUNÇÕES PARA SER CHAMADA POSTERIOMENTES
@@ -38,7 +40,7 @@ if "logado"not in st.session_state:
     st.session_state["logado"] = False
 if (st.session_state["logado"]==True):
     pg=st.navigation([
-        st.Page("pg/ds.py", title="Preferences", url_path="test")],
+        st.Page("pages/dashboard.py", title="Dashboard", url_path="dashboard")],
         position="hidden")#esconde a barra lateral de navegação
     pg.run()    
 else:

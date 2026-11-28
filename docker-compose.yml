@@ -1,19 +1,22 @@
 services:
   mysql:
     image: mysql:8
-    # restart: always reinicia o container automaticamente em caso de falha/parada.
     restart: always
     ports:
       - "${PORTA1}"
     volumes:
-      # Persiste os dados do MySQL no diretório local do projeto.
       - ./database_pedro:/var/lib/mysql
     environment:
       MYSQL_ROOT_PASSWORD: ${SENHAS}
       MYSQL_DATABASE: ${DATABASE}
     env_file:
       - .env
-      
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${SENHAS}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   streamlit:
     build: .
     container_name: Planilha_Financeira
@@ -27,5 +30,5 @@ services:
       DB_USER: ${DB_USER}
       SENHAS: ${SENHAS}
     depends_on:
-      - mysql
-
+      mysql:
+        condition: service_healthy
