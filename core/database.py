@@ -4,7 +4,7 @@ from dotenv import load_dotenv  # Carrega variáveis de ambiente de um arquivo .
 from pathlib import Path
 
 # carrega .env do diretório atual melhor do que hardcoded que nem antes
-env_path = Path(__file__).resolve().parents[1] / ".env"#operador / em Path junta caminhos.
+env_path = Path(__file__).resolve().parent[1] / ".env"#operador / em Path junta caminhos.
 
 load_dotenv(dotenv_path=env_path, override=True)#se a variavel ja existir no ambiente, sobrescreve com o valor do .env.)
 

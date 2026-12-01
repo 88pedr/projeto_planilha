@@ -1,10 +1,15 @@
+
+import sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 import os
 import time
 import random
 import pandas as pd
 import hashlib as hash
 import streamlit as st
-from pathlib import Path
 import sqlalchemy as chemy
 import email_validator as ev
 import mysql.connector as sql
@@ -44,6 +49,12 @@ if (st.session_state["logado"]==True):
         position="hidden")#esconde a barra lateral de navegação
     pg.run()    
 else:
+    def hash_password(password: str) -> str:
+    # encode transforma string em bytes; hexdigest retorna o hash em texto hex
+        return hash.sha256(password.encode("utf-8")).hexdigest()
+
+    def verify_password(password: str, password_hash: str) -> bool: 
+        return hash_password(password) == password_hash
     #FRONTENT DA PAGINA
     #------------------------------------------------------------------------------
     #pego um parametro do streamlit o titulo 
@@ -72,43 +83,40 @@ else:
     #------------------------------------------------------------------------------
     #BOTÃO DE ENTRAR
     if st.button("Entrar"):
-        
-        def lista_email_senha(emailorsenha):
-            query_email=f"SELECT {emailorsenha} FROM user"
-            emails=pd.read_sql(chemy.text(query_email),con=engine)
-            list_email=emails[f"{emailorsenha}"].dropna().tolist()
-            
-            return list_email
-        if (email in lista_email_senha("email")) and (hash.sha256(senha) in lista_email_senha("pawssword")):
-            st.success("Usuario conseguio passar para proxima pagina")
-            st.session_state["logado"]=True
-            st.rerun()
-        else:
-            st.write("Senha ou Usuario incorretos")
+        with engine.begin() as conn:
+            query = chemy.text("""
+                SELECT email, pawssword
+                FROM `user`
+                WHERE email = :email
+                LIMIT 1
+            """)
+            user = conn.execute(query, {"email": email}).mappings().first()
+
+            if user and verify_password(senha, user["pawssword"]):
+                st.session_state["logado"] = True
+                st.rerun()
+            else:
+                st.error("Email ou senha incorretos")
+    #---------------------------------------------------------------------------------
+    #EMAIL E SENHA
     @st.dialog("Criar conta")#@ é um decorador que envolve a função abaixo e modifica ela
     def criar_pop_up():
         criar_email = st.text_input("EMAIL")
         criar_senha = st.text_input("SENHA")
-
         if st.button("Confirma"):
             try:
+                #LANÇA PARA O BANCO DE DADOS OS EMAIL E SENHA NUMA QUERY
                 with engine.begin() as conn:
                     email_info = ev.validate_email(criar_email,check_deliverability=False)
                     criar_email=email_info.normalized
+                    #transforma o str do input em bytes, virando obejeto byte, para transforma em texto byte usamos o hex
+                    senha_hash = hash_password(criar_senha)
                     #a crase é pq user é uma palavra reservada
-                    query_email =f"""
-                    INSERT INTO `user` (email)
-                    VALUES (:values)
-                    """
-                    query_senha=f"""INSERT INTO `user` (pawssword)
-                    VALUES (:pass)"""
-                    conn.execute(chemy.text(query_email),{
-                        #o dois : usa como marcado n se deve usar o : como parte
-                        "values":criar_email
-                        })
-                    conn.execute(chemy.text(query_senha),{
-                        "pass":hash.sha256(criar_senha)
-                    })
+                    query = chemy.text("""
+                        INSERT INTO `user` (email, pawssword)
+                        VALUES (:email, :senha_hash)
+                    """)
+                    conn.execute(query, {"email": criar_email, "senha_hash": senha_hash})
                     st.success("DEU BOM")
                 st.rerun()
             except ev.EmailNotValidError as e:
