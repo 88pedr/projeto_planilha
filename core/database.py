@@ -4,7 +4,7 @@ from dotenv import load_dotenv  # Carrega variáveis de ambiente de um arquivo .
 from pathlib import Path
 
 # carrega .env do diretório atual melhor do que hardcoded que nem antes
-env_path = Path(__file__).resolve().parent[1] / ".env"#operador / em Path junta caminhos.
+env_path = Path(__file__).resolve().parents[1] / ".env"#operador / em Path junta caminhos.
 
 load_dotenv(dotenv_path=env_path, override=True)#se a variavel ja existir no ambiente, sobrescreve com o valor do .env.)
 
@@ -89,13 +89,16 @@ def criar_tabela():
         pago BOOLEAN
         )
         """)
+        cursor.execute("DROP TABLE IF EXISTS `user`")
         cursor.execute("""
-        CREATE TABLE IF NOT EXISTS user(
+        CREATE TABLE IF NOT EXISTS users (
         id INT AUTO_INCREMENT PRIMARY KEY,
-        email VARCHAR(255),
-        pawssword VARCHAR(255),
-        is_activate BOOLEAN,
-        data DATE DEFAULT (CURRENT_DATE)
+        email VARCHAR(255) NOT NULL UNIQUE,
+        password_hash VARCHAR(255) NOT NULL,
+        is_verified BOOLEAN NOT NULL DEFAULT FALSE,
+        verification_token VARCHAR(255),
+        verification_expires_at DATETIME,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
         """)
         cursor.execute("""

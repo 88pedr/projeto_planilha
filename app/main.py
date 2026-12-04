@@ -13,8 +13,10 @@ import streamlit as st
 import sqlalchemy as chemy
 import email_validator as ev
 import mysql.connector as sql
+from datetime import datetime, timedelta, timezone
 from dotenv import load_dotenv
 from core import database as dt
+from core.security import hash_password,verify_password,gerar_token_verify
 
 
 #APENAS COISAS DEFINIDAS NO COMEÇO (VARIAVEIS/VALORES)
@@ -49,12 +51,6 @@ if (st.session_state["logado"]==True):
         position="hidden")#esconde a barra lateral de navegação
     pg.run()    
 else:
-    def hash_password(password: str) -> str:
-    # encode transforma string em bytes; hexdigest retorna o hash em texto hex
-        return hash.sha256(password.encode("utf-8")).hexdigest()
-
-    def verify_password(password: str, password_hash: str) -> bool: 
-        return hash_password(password) == password_hash
     #FRONTENT DA PAGINA
     #------------------------------------------------------------------------------
     #pego um parametro do streamlit o titulo 
@@ -78,52 +74,110 @@ else:
     #sistema de email ainda sem filto e segurança
     email = st.text_input("Usuario/Email")
     senha = st.text_input("Senha", type="password")#type="password" esconde o texto
+    token_url = st.query_params.get("verify")
+
+    if token_url:
+        with engine.begin() as conn:
+            user = conn.execute(
+                chemy.text("""
+                    SELECT id, verification_expires_at
+                    FROM users
+                    WHERE verification_token = :token
+                    AND is_verified = FALSE
+                    LIMIT 1
+                """),
+                {"token": token_url}
+            ).mappings().first()
+
+            if not user:
+                st.error("Token inválido ou já usado.")
+            elif user["verification_expires_at"] < datetime.now(timezone.utc).replace(tzinfo=None):
+                st.error("Token expirado. Crie a conta novamente.")
+            else:
+                conn.execute(
+                    chemy.text("""
+                        UPDATE users
+                        SET is_verified = TRUE,
+                            verification_token = NULL,
+                            verification_expires_at = NULL
+                        WHERE id = :id
+                    """),
+                    {"id": user["id"]}
+                )
+                st.success("Email confirmado! Agora você pode fazer login.")
+                st.query_params.clear()
+        
+        
     #------------------------------------------------------------------------------
     #SISTEMA DE LOGIN
     #------------------------------------------------------------------------------
     #BOTÃO DE ENTRAR
     if st.button("Entrar"):
-        with engine.begin() as conn:
+        with engine.connect() as conn:
             query = chemy.text("""
-                SELECT email, pawssword
-                FROM `user`
+                SELECT id, email, password_hash, is_verified
+                FROM users
                 WHERE email = :email
                 LIMIT 1
             """)
             user = conn.execute(query, {"email": email}).mappings().first()
 
-            if user and verify_password(senha, user["pawssword"]):
-                st.session_state["logado"] = True
-                st.rerun()
-            else:
-                st.error("Email ou senha incorretos")
+        if not user:
+            st.error("Email ou senha incorretos")
+        elif not verify_password(senha, user["password_hash"]):
+            st.error("Email ou senha incorretos")
+        elif not user["is_verified"]:
+            st.warning("Confirme seu email antes de entrar.")
+        else:
+            st.session_state["logado"] = True
+            st.session_state["user_id"] = user["id"]
+            st.rerun()
     #---------------------------------------------------------------------------------
     #EMAIL E SENHA
-    @st.dialog("Criar conta")#@ é um decorador que envolve a função abaixo e modifica ela
+    @st.dialog("Criar conta")
     def criar_pop_up():
         criar_email = st.text_input("EMAIL")
         criar_senha = st.text_input("SENHA")
+
         if st.button("Confirma"):
             try:
-                #LANÇA PARA O BANCO DE DADOS OS EMAIL E SENHA NUMA QUERY
-                with engine.begin() as conn:
-                    email_info = ev.validate_email(criar_email,check_deliverability=False)
-                    criar_email=email_info.normalized
-                    #transforma o str do input em bytes, virando obejeto byte, para transforma em texto byte usamos o hex
-                    senha_hash = hash_password(criar_senha)
-                    #a crase é pq user é uma palavra reservada
-                    query = chemy.text("""
-                        INSERT INTO `user` (email, pawssword)
-                        VALUES (:email, :senha_hash)
-                    """)
-                    conn.execute(query, {"email": criar_email, "senha_hash": senha_hash})
-                    st.success("DEU BOM")
-                st.rerun()
-            except ev.EmailNotValidError as e:
-                st.write("DEU ERRO CHEFE")
-    if st.button("Cria conta"):
-        criar_pop_up()
+                email_info = ev.validate_email(criar_email, check_deliverability=False)
+                criar_email = email_info.normalized
 
+                senha_hash = hash_password(criar_senha)
+                token, expira_em = gerar_token_verify()
+
+                with engine.begin() as conn:
+                    # verifica se ja existe
+                    existe = conn.execute(
+                        chemy.text("SELECT id FROM users WHERE email = :email"),
+                        {"email": criar_email}
+                    ).mappings().first()
+
+                    if existe:
+                        st.error("Esse email já esta cadastrado.")
+                        return
+
+                    conn.execute(
+                        chemy.text("""
+                            INSERT INTO users (email, password_hash, is_verified, verification_token, verification_expires_at)
+                            VALUES (:email, :password_hash, FALSE, :token, :expira_em)
+                        """),
+                        {
+                            "email": criar_email,
+                            "password_hash": senha_hash,
+                            "token": token,
+                            "expira_em": expira_em,
+                        }
+                    )
+
+                st.success("Conta criada! Depois confirme seu email.")
+                st.info(f"Token de teste (depois vai por email): {token}")
+            except ev.EmailNotValidError:
+                st.error("Email invalido.")
+    if st.button("Criar conta"):
+        criar_pop_up()
+            
     #------------------------------------------------------------------------------
     #def chamar_sql(test1,test2):
     #            query =f"""SELECT :email FROM :user WHERE is_active"""
